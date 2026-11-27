@@ -52,3 +52,7 @@ node --test test/*.test.mjs
 Load `dist/premiere` in Adobe's UXP Developer Tool to develop the Premiere panel; copy `dist/resolve/com.designpraise.coloredlens` into Resolve's *Workflow Integration Plugins* folder for Resolve.
 
 Lukuluku's looks (`catalog.js`, LUTs) and the encyclopedia are read from their own repositories at build time; nothing is duplicated by hand.
+
+## License
+
+Code is MIT licensed (see [LICENSE](LICENSE)). Third-party assets and film references keep their own licenses and belong to their owners.
