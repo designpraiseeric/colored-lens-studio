@@ -1,6 +1,6 @@
 # Colored Lens Studio — developer handoff
 
-**Purpose of this doc:** everything a new Claude session (or a new account) needs to take over this project with no other context. Keep it updated at every release. Last updated: 18 Nov 2026, 17:00 WAT, at v0.18.0 (§11d: the by-eye review and zones with a place; §11c: AE CEP panel, Gemini key ring).
+**Purpose of this doc:** everything a new Claude session (or a new account) needs to take over this project with no other context. Keep it updated at every release. Last updated: **3 Dec 2026, at v0.21.1** (§11e and the 0.19.0–0.21.1 version rows added from `RELEASE_NOTES.md`; the code is unchanged since 19 Nov). Before that: 18 Nov 2026, 17:00 WAT, at v0.18.0 (§11d: the by-eye review and zones with a place; §11c: AE CEP panel, Gemini key ring).
 
 **This file now lives in the repo at `docs/HANDOFF.md`** (and `docs/after-effects-scope.md`), as well as in the claude.ai Project. Before 0.14.0 they existed only as Project uploads; the repo copy is the one to edit.
 
@@ -319,6 +319,12 @@ Claude-Session: https://claude.ai/code/session_...
 | 0.12.1 | **a reply is not a restudy**: `SYSTEM_TELL`/`buildTell` answer the editor from the reading the AI already has, with no fresh inventory and no contact sheet; the AI's own question sits above the message box instead of being pasted into it. The host test's chat leg was passing vacuously and now drives the real path |
 | 0.12.2 | **a lift is for shadows, and nothing spends room the picture has not got.** `skinLift` was lifting the warm wall and the wooden door as hard as the face; it is now shadow-weighted and hard-capped. Colour zones and the ambience gained a lightness ceiling and a headroom rolloff on any move that ADDS colour. On the founder's frame, per-item building went from adding 6.1 points of blown picture to adding **none** |
 | 0.18.0 | **places follow the subject** (`core/track.js`; AE keyframes the places; Premiere static for now); AE startup timing log |
+| 0.19.0 | background zone acts everywhere except a same-coloured placed item ("Keeps out"); milky blacks become a fitter fault (faded looks allowed it) |
+| 0.20.0 | background keeps out of every placed item; milky blacks fixed by pulling Lift first, not strength; tracking frames 0.25 s apart; Gemini retries in rounds |
+| 0.20.1 | garbled AI JSON repaired or re-asked; Gemini busy-wait capped ~3 min |
+| 0.20.2 | three colour families on one olive land (32° same-colour reach; placed items always kept to their place; window centred on the item's own chroma) |
+| 0.21.0 | **AI masks: "Outline the items with AI masks"**: Gemini segmentation → up to 24-point outline per placed item (effect group "Zone outlines", up to 4); outline stored relative to its place so it follows keyframed places in AE; fitting a look no longer weakens item colours |
+| 0.21.1 | outlining via Gemini 2.5 Flash (thinking off) first, both mask formats (PNG / point list), failure stays on panel + `last_masks.json`, bounded waits from the first call |
 | 0.17.0 | **colour zones with a place in the frame** (Gemini boxes / rough places from words; fade inside the box; LUTs leave them out); picked colours covering half the frame stay where clicked |
 | 0.16.0 | **Gemini key ring** (next saved key on a limit, tired key rests); **After Effects ships as a signed CEP panel** in the Mac installer (.zxp also released); AE timecode follows the comp start |
 | 0.15.0 | **After Effects panel (preview)**; share code works in UXP; plain zone names; cache keeps notes |
@@ -327,6 +333,66 @@ Claude-Session: https://claude.ai/code/session_...
 | 0.13.0 | **palette structures become a working surface**: `core/palette.js` — give one swatch to one item, or deal a whole structure across every live zone and re-deal it. Constrained (the accent goes to the smallest surface), scored by the quality gate before it is shown, and seeded so a good deal can be asked for again |
 
 ---
+
+## 11e. 18–19 Nov: 0.19.0 → 0.21.1 (addendum, written 3 Dec 2026 from `RELEASE_NOTES.md`)
+
+**Current release: v0.21.1**, feed https://designpraiseeric.github.io/colored-lens-studio/version.json. The last code change is 19 Nov; the later commit on `main` adds the MIT licence. **Whether the founder has installed 0.21.1, and whether 0.19–0.21 were looked at live, is not recorded. Ask him first.** The claude.ai Project copy of this handoff carries the same section.
+
+User-facing notes, as released:
+
+### 0.21.1
+
+- Outlining asks Gemini 2.5 Flash with thinking off first (Google's own advice for masks), falling back to your model, and reads both mask formats Gemini uses: a PNG, or the outline as a list of points.
+- If outlining fails, the reason stays on the panel instead of a passing message, and the AI's raw answer is kept in the ColoredLens folder (last_masks.json).
+- Waiting on a busy or slow Gemini is now bounded from the first call: a slow first pass could take about seven minutes before.
+- The outline hint no longer says Gemini is needed when Gemini is already chosen.
+
+### 0.21.0
+
+**Outline the items with AI masks.** A place is a box, so everything of a similar colour inside it changed too: on the forest shot, the woman's golden-brown hair and beige shirt went terracotta with her camo jacket. After trying a suggestion, "Outline the items with AI masks" asks Gemini for a segmentation mask of each placed item and turns it into an outline of up to 24 points on the effect.
+- Each colour then stops at its item's edge, in the preview and on the clip (the effect has up to four outlines, in a new "Zone outlines" group).
+- An outline is stored relative to its place, so when a place is followed through the shot (keyframed in After Effects), the outline moves with it.
+- The background keeps out of the outline, not the whole box, so the forest's colour comes right up to the jacket.
+- It needs Gemini (it draws the masks); other AIs keep the boxes.
+
+**Fitting a look no longer weakens the item colours.** When a look is brought down to fit a shot (blown highlights, say), the item colour changes stay at full: they already roll off near white and do not cause those faults. Fitted to 68%, the mustard vest had come out khaki. The Strength slider still scales everything.
+
+### 0.20.2
+
+**Three colour families on one olive now land.** Tried live on the forest shot ("mustard vest, terracotta camo, dark teal forest"), 0.20.0 barely moved anything. Four causes, all fixed:
+- Two colours count as the same when they are within 32° (a zone's own reach), not 18°. The vest (86°) and the forest (104°) were treated as different, and the forest's teal landed on the vest.
+- An item with a place in the frame is always kept to that place, not only when its colour fills half the frame. Three zones reaching for one olive everywhere fought over every pixel of it.
+- The background keeps out of every placed item, whatever its colour.
+- Each zone's colour window is now centred on the item's own colourfulness. It was centred far above it, so every target landed at half strength.
+On the real forest frame: vest 86° → 81° (mustard, asked 84°), camo 74° → 44° (terracotta, asked 40°), forest 104° → 186° (teal, asked 189°), each two to three times as colourful as before.
+
+Known limit: inside the jacket's place, her hair and beige shirt share the camo's olive-brown and change with it. Colour and a box cannot separate them; that needs a matte of the item.
+
+### 0.20.1
+
+- A garbled answer from the AI is repaired where possible (a quote inside a sentence, a trailing comma, a reply cut off part-way), and otherwise asked for once more, instead of showing an error like "Expected ',' or ']' after array element".
+- Waiting on a busy Gemini now stops at about three minutes, as intended; slow calls could stretch it longer.
+
+### 0.20.0
+
+**The background can keep out of several items at once.** In 0.19.0 a forest could keep out of one item of its colour. Now it keeps out of every placed item that shares its colour, so the forest, the boy's olive vest and the woman's olive camo can each go to a different colour family. On a test frame where all three share one olive, they land on mustard, rust and slate teal, each near the colour asked for.
+- The background's colour change now goes all the way. Toward a quiet colour like slate, leaving 15% of the old olive pulled the hue about 35° back toward it.
+
+**Milky blacks: the black point is set back, not the whole look.** When a look lifts the blacks to a milky grey, the panel first pulls the Lift wheel down by the smallest amount that clears it without crushing anything, and says so. Only what is still wrong after that turns the strength down. Turning the strength down had taken the accent colours with it: the mustard vest came out pale khaki.
+
+**Following placed colours through the shot works on moving shots.** Frames are now read a quarter of a second apart (about two seconds either side) instead of about 1.3 seconds. On the forest dolly shot, 1.3 seconds apart the boy's vest matched at only 50% as he turned and the trees slid behind him; a quarter second apart it matched at 86–89%. When a colour is lost, the panel says how close the best match was.
+
+**Gemini keeps trying when it is busy.** Instead of giving up after one quick pass, Colored Lens retries in rounds (10, 20, 40 seconds apart, up to about three minutes) and the panel says it is waiting.
+
+### 0.19.0
+
+**The background can change colour around an item of the same colour.** On the forest shot, "a mustard vest in a muted slate forest" turned the vest mustard but left the forest green: the forest shares the vest's olive, so changing it would have changed the vest too.
+- Now, when the background (foliage, sky, a wall, a field) shares its colour with one placed item, the background's zone acts everywhere except that item's place. The forest goes slate and the vest goes mustard.
+- The panel says so: "everywhere except where the boy's vest is". In Tweak the zone is marked "Keeps out".
+- The background is no longer refused for covering most of the frame. It is meant to.
+- Like any placed zone, this is left out of exported LUTs.
+
+**Milky blacks are caught.** A grade that lifts the darkest part of the picture to a milky grey (the same suggestion took the forest's blacks from about 16% to 25% grey) is now one of the faults the fitter dials a look back from. Looks whose point is faded blacks (Faded Eterna, Pastel mist, Fogbound) are allowed it.
 
 ## 11d. 18 Nov, 15:15–16:15 — the by-eye review, and zones with a place (0.17.0)
 
